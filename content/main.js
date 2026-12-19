@@ -16,6 +16,12 @@
   /* ---------------- 工具 ---------------- */
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function lhPause(m) {
+    try {
+      if (m && typeof m.__lhPause === 'function') { m.__lhPause(); return; }
+      if (m) m.pause();
+    } catch (e) {}
+  }
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1299,7 +1305,7 @@
         var m = vs[i];
         m.__lhStop = true;
         if (m.__lhTimer) { try { clearInterval(m.__lhTimer); } catch (e) {} }
-        try { m.pause(); } catch (e) {}
+        try { lhPause(m); } catch (e) {}
       }
     } catch (e) {}
   }
@@ -1530,7 +1536,7 @@
         var om = others[oi];
         if (om === media || om.ended) continue;
         om.__lhStop = true;
-        try { om.pause(); } catch (e) {}
+        try { lhPause(om); } catch (e) {}
       }
     } catch (e) {}
     play();
@@ -1545,20 +1551,20 @@
         if (window.__lhNoDrive) { clearInterval(timer); return; }   // 交给顶层串行队列
         if (media.__lhSlotOn === false) {
           clearInterval(timer);
-          try { media.pause(); } catch (e) {}
+          try { lhPause(media); } catch (e) {}
           return;
         }
         if (window.top !== window && window.__lhAllow === false) {
           media.__lhStop = true;
           clearInterval(timer);
-          try { media.pause(); } catch (e) {}
+          try { lhPause(media); } catch (e) {}
           say(label + ' 现在轮不到它播（一次只播一个任务点），已暂停', 'info');
           return;
         }
         if (window.top !== window && !parentSaysOpen() && frameTaskState() === 'done') {
           media.__lhStop = true;
           clearInterval(timer);
-          try { media.pause(); } catch (e) {}
+          try { lhPause(media); } catch (e) {}
           say(label + ' 的任务点已经完成，停止代播', 'ok');
           return;
         }
@@ -1963,7 +1969,7 @@
       mm.__lhSlotOn = false;
       mm.__lhStop = true;
       try { if (!mm.__lhTimer) {} else { clearInterval(mm.__lhTimer); mm.__lhTimer = null; } } catch (e) {}
-      try { if (!mm.paused) mm.pause(); } catch (e) {}
+      try { if (!mm.paused) lhPause(mm); } catch (e) {}
     }
     if (!pick) return null;
     pick.__lhSlotOn = true;
@@ -2249,7 +2255,7 @@
       m.__lhStop = true;
       m.__lhSlotOn = false;
       try { if (m.__lhTimer) { clearInterval(m.__lhTimer); m.__lhTimer = null; } } catch (e) {}
-      try { if (!m.paused) m.pause(); } catch (e) {}
+      try { if (!m.paused) lhPause(m); } catch (e) {}
     }
   }
 
@@ -2372,7 +2378,7 @@
         if (done) return;
         try { media = pickMediaEl(doc, tag); } catch (e) { media = null; }
         if (!media) return;
-        try { media.pause(); } catch (e) {}
+        try { lhPause(media); } catch (e) {}
         try { media.muted = true; media.volume = 0; media.playbackRate = 1; } catch (e) {}
         try {
           var pr = media.play();
